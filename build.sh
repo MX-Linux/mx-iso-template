@@ -46,6 +46,16 @@ case $mode in
         pkgbuild_dir=$(mktemp -d)
         pkg_dir="$pkgbuild_dir/pkg"
 
+        # Copy GRUB customization from mx template
+        chmod -R u+w "$template_dir/boot/grub/"
+        cp -r "$script_dir/mx-iso-template/boot/grub/config" "$template_dir/boot/grub/"
+        cp -r "$script_dir/mx-iso-template/boot/grub/fonts" "$template_dir/boot/grub/"
+        cp -r "$script_dir/mx-iso-template/boot/grub/theme" "$template_dir/boot/grub/"
+        cp "$script_dir/mx-iso-template/boot/grub/efi.img" "$template_dir/boot/grub/"
+        cp "$script_dir/mx-iso-template/boot/grub/grubenv.cfg" "$template_dir/boot/grub/"
+        cp "$script_dir/mx-iso-template/boot/grub/loopback.cfg" "$template_dir/boot/grub/"
+        cp "$script_dir/mx-iso-template/boot/grub/unicode.pf2" "$template_dir/boot/grub/"
+
         # Create the source tarball first to get checksums
         tar --owner=0 --group=0 -czf "$pkgbuild_dir/iso-template.tar.gz" -C "$template_dir" .
         cp "$template_dir/arch/README" "$pkgbuild_dir/README"
