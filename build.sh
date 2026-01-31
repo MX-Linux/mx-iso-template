@@ -10,7 +10,7 @@ Usage:
 
 Options:
   --arch        Build the Arch ISO template tarball.
-  --out <dir>   Output directory (default: ./arch).
+  --out <dir>   Output directory (default: ./build).
   -h, --help    Show this help.
 EOF
 }
@@ -31,7 +31,7 @@ done
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 template_dir="$script_dir/arch-iso-template"
-out_dir=${out_dir:-"$script_dir/arch"}
+out_dir=${out_dir:-"$script_dir/build"}
 
 [[ -d $template_dir ]] || { echo "$ME: missing $template_dir" >&2; exit 2; }
 
@@ -45,20 +45,24 @@ case $mode in
         # Create temporary package build directory
         pkgbuild_dir=$(mktemp -d)
         pkg_dir="$pkgbuild_dir/pkg"
+        work_dir=$(mktemp -d)
 
-        # Copy GRUB customization from mx template
-        chmod -R u+w "$template_dir/boot/grub/"
-        cp -r "$script_dir/mx-iso-template/boot/grub/config" "$template_dir/boot/grub/"
-        cp -r "$script_dir/mx-iso-template/boot/grub/fonts" "$template_dir/boot/grub/"
-        cp -r "$script_dir/mx-iso-template/boot/grub/theme" "$template_dir/boot/grub/"
-        cp "$script_dir/mx-iso-template/boot/grub/efi.img" "$template_dir/boot/grub/"
-        cp "$script_dir/mx-iso-template/boot/grub/grubenv.cfg" "$template_dir/boot/grub/"
-        cp "$script_dir/mx-iso-template/boot/grub/loopback.cfg" "$template_dir/boot/grub/"
-        cp "$script_dir/mx-iso-template/boot/grub/unicode.pf2" "$template_dir/boot/grub/"
+        # Copy template tree into a writable working directory
+        cp -a "$template_dir/." "$work_dir/"
+
+        # Copy GRUB assets from the arch template into the working tree
+        chmod -R u+w "$work_dir/boot/grub/"
+        cp -r "$template_dir/boot/grub/config" "$work_dir/boot/grub/"
+        cp -r "$template_dir/boot/grub/fonts" "$work_dir/boot/grub/"
+        cp -r "$template_dir/boot/grub/theme" "$work_dir/boot/grub/"
+        cp "$template_dir/boot/grub/efi.img" "$work_dir/boot/grub/"
+        cp "$template_dir/boot/grub/grubenv.cfg" "$work_dir/boot/grub/"
+        cp "$template_dir/boot/grub/loopback.cfg" "$work_dir/boot/grub/"
+        cp "$template_dir/boot/grub/unicode.pf2" "$work_dir/boot/grub/"
 
         # Create the source tarball first to get checksums
-        tar --owner=0 --group=0 -czf "$pkgbuild_dir/iso-template.tar.gz" -C "$template_dir" .
-        cp "$template_dir/arch/README" "$pkgbuild_dir/README"
+        tar --owner=0 --group=0 -czf "$pkgbuild_dir/iso-template.tar.gz" -C "$work_dir" .
+        cp "$work_dir/arch/README" "$pkgbuild_dir/README"
 
         # Calculate checksums
         tar_sum=$(sha256sum "$pkgbuild_dir/iso-template.tar.gz" | cut -d' ' -f1)
@@ -86,12 +90,6 @@ package() {
 }
 EOF
 
-        # Create the source tarball
-        tar --owner=0 --group=0 -czf "$pkgbuild_dir/iso-template.tar.gz" -C "$template_dir" .
-
-        # Copy README
-        cp "$template_dir/arch/README" "$pkgbuild_dir/README"
-
         # Build the package
         cd "$pkgbuild_dir"
         makepkg -f --noconfirm
@@ -102,6 +100,6 @@ EOF
         echo "$ME: wrote $package_file"
 
         # Cleanup
-        rm -rf "$pkgbuild_dir"
+        rm -rf "$pkgbuild_dir" "$work_dir"
         ;;
 esac
