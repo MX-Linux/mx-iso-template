@@ -1,3 +1,9 @@
+mx-iso-template (26.11.1mx25) UNRELEASED; urgency=medium
+
+  * Honor the notmptmp boot option.
+
+ -- Adrian <adrian@mxlinux.org>  Wed, 25 Nov 2026 13:56:44 -0500
+
 mx-iso-template (26.05.3mx25) mx; urgency=medium
 
   * additional boot param filters
