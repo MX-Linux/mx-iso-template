@@ -1,3 +1,10 @@
+mx-iso-template (26.11.4mx25) mx; urgency=medium
+
+  * keep efiemu32.o/efiem64.o modules in package
+  * fix to notmptmp and nuke-modules routines
+
+ -- Dolphin Oracle <dolphinoracle@gmail.com>  Sat, 28 Nov 2026 13:12:45 -0500
+
 mx-iso-template (26.11.3mx25) mx; urgency=medium
 
   [fehlix]
